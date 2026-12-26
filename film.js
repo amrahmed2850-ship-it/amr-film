@@ -14,8 +14,10 @@ function load(){
   const s=tall?'m':'d'; if(s===set)return; set=s; const mine=im=[]; const q=[];
   // الأول كل 16 فريم عشان الفيلم كله يشتغل بسرعة، وبعدين الباقي بيملا الفراغات
   for(let st=16;st;st>>=1)for(let i=0;i<C.n;i+=st)if(!q.includes(i))q.push(i);
-  const next=()=>{if(im!==mine||!q.length)return;const i=q.shift(),x=new Image();x.onload=()=>{mine[i]=x;ask();next()};x.onerror=next;x.src=`f/${s}/${i}.webp?v=3`};
+  const next=()=>{if(im!==mine||!q.length)return; if(room.open)return void setTimeout(next,400); // النت كله لشغل الأوضة وهي مفتوحة
+    const i=q.shift(),x=new Image();x.onload=()=>{mine[i]=x;ask();next()};x.onerror=next;x.src=`f/${s}/${i}.webp?v=3`};
   const early=q.splice(0,Math.ceil(C.n/8)),late=q.splice(0),go=l=>{q.push(...l);for(let k=0;k<8;k++)next()};
+  new Image().src='m/wall.webp';
   // الباقي بعد فتح الصفحة، عشان علامة التحميل في المتصفح متفضلش تلف
   go(early); const rest=()=>setTimeout(()=>im===mine&&go(late)); document.readyState==='complete'?rest():addEventListener('load',rest,{once:true});
 }
@@ -101,7 +103,7 @@ function show(i){
 }
 function look(w,vid){
   history.pushState({...history.state,look:1},''); $('#vt').textContent=w[2];
-  $('#show').replaceChildren(vid?el('video',{src:LIVE+'videos/'+w[1]+'.mp4',poster:LIVE+'videos/'+w[1]+'.webp',controls:true,autoplay:true,playsInline:true}):el('iframe',{src:w[4],title:w[2],allow:'autoplay; fullscreen'}));
+  $('#show').replaceChildren(vid?el('video',{src:LIVE+'videos/'+w[1]+'.mp4',poster:LIVE+'videos/'+w[1]+'.webp',controls:true,autoplay:true,playsInline:true}):el('iframe',{src:w[4],title:w[2],allow:'autoplay; fullscreen',onload(){this.style.background='#fff'}}));
   view.showModal();
 }
 // زرار الرجوع في الموبايل بيقفل الشغل، وبعده الأوضة، ومبيخرجش من الموقع
