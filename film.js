@@ -15,7 +15,9 @@ function load(){
   // الأول كل 16 فريم عشان الفيلم كله يشتغل بسرعة، وبعدين الباقي بيملا الفراغات
   for(let st=16;st;st>>=1)for(let i=0;i<C.n;i+=st)if(!q.includes(i))q.push(i);
   const next=()=>{if(im!==mine||!q.length)return;const i=q.shift(),x=new Image();x.onload=()=>{mine[i]=x;ask();next()};x.onerror=next;x.src=`f/${s}/${i}.webp?v=3`};
-  for(let k=0;k<8;k++)next();
+  const early=q.splice(0,Math.ceil(C.n/8)),late=q.splice(0),go=l=>{q.push(...l);for(let k=0;k<8;k++)next()};
+  // الباقي بعد فتح الصفحة، عشان علامة التحميل في المتصفح متفضلش تلف
+  go(early); const rest=()=>setTimeout(()=>im===mine&&go(late)); document.readyState==='complete'?rest():addEventListener('load',rest,{once:true});
 }
 const near=(i,lo,hi)=>{for(let d=0;d<=hi-lo;d++){if(i-d>=lo&&im[i-d])return im[i-d];if(i+d<=hi&&im[i+d])return im[i+d]}};
 // مكان الصورة على الشاشة. z: على الموبايل الكهف بيبعد لحد ما التلات أبواب يبانوا. zoom حوالين نقطة (cx,cy)
